@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="OpenDMXcat — DIY open-source DMX512/RDM lighting controller, fixture tester, DMX analyzer, and utility calculators for ESP32-S3, BLE, Wi-Fi Art-Net/sACN, and USB-DMX." />
+  <title>OpenDMXcat — DMX512 / RDM Field Controller</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">512</div>
+      <div>
+        <h1>OpenDMXcat</h1>
+        <div class="brand-sub" id="subtitleStatus">ESP32-S3 Isolated DMX512 / RDM Field Tool</div>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <span class="status-pill" id="transportBadge">
+        <span class="dot ok" id="transportDot"></span>
+        <span id="transportLabel">DEMO RIG</span>
+      </span>
+      <span class="status-pill" id="batteryBadge" title="Dongle Battery / Power">BAT 94%</span>
+      <button class="btn btn-sm" id="btnTorch" type="button" title="Toggle Dongle Flashlight LED">Torch OFF</button>
+      <button class="btn btn-sm btn-danger" id="btnBlackout" type="button">BLACKOUT</button>
+      <button class="btn btn-sm btn-primary" id="btnConnectModal" type="button">Connect Hardware</button>
+    </div>
+  </header>
+
+  <nav class="nav-tabs" role="tablist">
+    <button class="nav-tab active" data-tab="controller" role="tab">DMX Controller</button>
+    <button class="nav-tab" data-tab="fixtures" role="tab">Fixture Library &amp; Control</button>
+    <button class="nav-tab" data-tab="analyzer" role="tab">DMX Analyzer &amp; RDM</button>
+    <button class="nav-tab" data-tab="calculators" role="tab">Calculators</button>
+    <button class="nav-tab" data-tab="hardware" role="tab">Hardware &amp; Pinout</button>
+  </nav>
+
+  <main class="container">
+    <!-- ==================== TAB 1: DMX CONTROLLER ==================== -->
+    <section class="panel active" id="tab-controller">
+      <div class="card">
+        <div class="card-header">
+          <div class="toolbar-row">
+            <h2 class="card-title">Fader Bank</h2>
+            <select id="bankSelect" aria-label="DMX Channel Bank"></select>
+            <button class="btn btn-sm" id="btnBankPrev" type="button">&laquo; Prev 16</button>
+            <button class="btn btn-sm" id="btnBankNext" type="button">Next 16 &raquo;</button>
+            <select id="unitSelect" aria-label="Display Units">
+              <option value="dec">0–255 (DMX)</option>
+              <option value="pct">0–100%</option>
+              <option value="hex">HEX (00–FF)</option>
+            </select>
+          </div>
+
+          <form class="cmd-form" id="cmdForm">
+            <input class="input" id="cmdInput" type="text" placeholder="Syntax: 1@255, 1-8@50%, 10@FL, CLEAR" />
+            <button class="btn btn-primary btn-sm" type="submit">Apply</button>
+          </form>
+        </div>
+
+        <div class="toolbar-row" style="margin-bottom: 12px; justify-content: space-between;">
+          <div class="toolbar-row">
+            <label class="mono" style="font-size: 12px; color: var(--text-muted);">
+              Grand Master:
+              <input id="grandMaster" type="range" min="0" max="255" value="255" style="vertical-align: middle; width: 110px;" />
+              <span id="grandMasterVal">100%</span>
+            </label>
+            <button class="btn btn-sm" id="btnAllZero" type="button">Zero Universe</button>
+            <button class="btn btn-sm" id="btnAllFull" type="button">Full On (Bank)</button>
+          </div>
+
+          <div class="toolbar-row">
+            <select id="chaseMode" aria-label="Chase Test Pattern">
+              <option value="off">Chase: Off</option>
+              <option value="step">Step Chase (Bank)</option>
+              <option value="sine">Sine Wave (Bank)</option>
+              <option value="rainbow">RGB Rainbow (Ch 1–12)</option>
+              <option value="flicker">Cable Flicker Stress</option>
+            </select>
+            <label class="mono" style="font-size: 12px; color: var(--text-muted);">
+              BPM <input id="chaseBpm" type="range" min="30" max="240" value="110" style="vertical-align: middle; width: 80px;" />
+              <span id="chaseBpmVal">110</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="fader-bank" id="faderBank"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Universe 512 Live Grid</h2>
+          <span class="mono" style="font-size: 12px; color: var(--text-muted);" id="activeChannelsSummary">0 active channels</span>
+        </div>
+        <div class="universe-grid" id="universeGrid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: FIXTURES ==================== -->
+    <section class="panel" id="tab-fixtures">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Patched Fixtures</h2>
+            <button class="btn btn-sm btn-primary" id="btnOpenPatch" type="button">+ Patch</button>
+          </div>
+          <div id="patchConflictBanner" style="display:none; margin-bottom:10px; padding:8px; border-radius:6px; background:var(--red-soft); color:#fca5a5; font-size:12px;"></div>
+          <div class="fixture-list" id="fixtureList"></div>
+        </div>
+
+        <div class="card" id="fixtureInspectorCard">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" id="inspTitle">Select a Fixture</h2>
+              <div class="mono" style="font-size: 12px; color: var(--text-muted);" id="inspSubtitle">Patch or click a fixture on the left</div>
+            </div>
+            <div class="toolbar-row">
+              <button class="btn btn-sm" id="btnInspLocate" type="button">Locate (Full)</button>
+              <button class="btn btn-sm btn-danger" id="btnInspDelete" type="button">Unpatch</button>
+            </div>
+          </div>
+
+          <div class="inspector-grid">
+            <!-- Color & Gels -->
+            <div id="inspColorBox" style="display:none;">
+              <h3 class="card-title" style="margin-bottom:8px;">Color &amp; Theatrical Gels</h3>
+              <div class="toolbar-row" style="margin-bottom:10px;">
+                <input type="color" id="inspColorPicker" value="#ff9933" style="width:48px; height:36px; border:none; background:none; cursor:pointer;" />
+                <div class="mono" style="font-size:12px;" id="inspRgbReadout">R:255 G:140 B:40</div>
+              </div>
+              <div class="gel-grid" id="gelGrid"></div>
+            </div>
+
+            <!-- Pan / Tilt XY Pad -->
+            <div id="inspPanTiltBox" style="display:none;">
+              <h3 class="card-title" style="margin-bottom:8px;">Pan / Tilt 16-Bit Control</h3>
+              <div class="xy-pad" id="xyPad">
+                <div class="xy-reticle" id="xyReticle" style="left:50%; top:50%;"></div>
+              </div>
+              <div class="toolbar-row" style="margin-top:8px;">
+                <span class="mono" style="font-size:12px;" id="xyReadout">Pan 270.0° | Tilt 135.0°</span>
+                <button class="btn btn-sm" id="btnXyCenter" type="button">Center</button>
+              </div>
+            </div>
+
+            <!-- Parameter Sliders -->
+            <div>
+              <h3 class="card-title" style="margin-bottom:8px;">DMX Parameters</h3>
+              <div id="inspParams"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: DMX ANALYZER & RDM ==================== -->
+    <section class="panel" id="tab-analyzer">
+      <div class="card">
+        <div class="card-header">
+          <div class="toolbar-row">
+            <h2 class="card-title">DMX512 Signal Analyzer (RX)</h2>
+            <span class="status-pill"><span class="dot rx" id="rxDot"></span><span id="rxStateText">RX STANDBY</span></span>
+          </div>
+          <div class="toolbar-row">
+            <button class="btn btn-sm btn-cyan" id="btnToggleRx" type="button">Start RX Sniffer</button>
+            <button class="btn btn-sm" id="btnResetFlicker" type="button">Reset Flicker Finder</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-box"><div class="kpi-label">Refresh Rate</div><div class="kpi-value" id="kpiFps">0.0 Hz</div></div>
+          <div class="kpi-box"><div class="kpi-label">Slot Count</div><div class="kpi-value" id="kpiSlots">0</div></div>
+          <div class="kpi-box"><div class="kpi-label">Start Code</div><div class="kpi-value" id="kpiSc">0x00</div></div>
+          <div class="kpi-box"><div class="kpi-label">Break / MAB</div><div class="kpi-value" id="kpiTiming">176 / 12 µs</div></div>
+          <div class="kpi-box"><div class="kpi-label">Framing Errors</div><div class="kpi-value" id="kpiErrors">0</div></div>
+          <div class="kpi-box"><div class="kpi-label">Flickering Chs</div><div class="kpi-value" id="kpiFlicker">0</div></div>
+        </div>
+
+        <canvas class="scope-canvas" id="rxScopeCanvas" width="960" height="155"></canvas>
+        <div class="mono" style="margin-top:8px; font-size:12px; color:var(--text-muted);" id="flickerSummary">
+          Flicker Finder monitors min/max/delta on every channel across frames to isolate noisy DMX runs or rogue console overrides.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="toolbar-row">
+            <h2 class="card-title">ANSI E1.20 RDM Device Discovery &amp; Config</h2>
+            <span class="mono" style="font-size:12px; color:var(--text-muted);" id="rdmStatusText">Ready</span>
+          </div>
+          <button class="btn btn-sm btn-primary" id="btnRdmDiscover" type="button">Discover RDM Devices</button>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>UID</th>
+                <th>Fixture / Label</th>
+                <th>Start Addr</th>
+                <th>Footprint / Mode</th>
+                <th>Telemetry</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="rdmTableBody">
+              <tr><td colspan="6" style="color:var(--text-muted);">Click <strong>Discover RDM Devices</strong> to scan the DMX/RDM line (uses Demo Rig when hardware is not attached).</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: UTILITY CALCULATORS ==================== -->
+    <section class="panel" id="tab-calculators">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">DMX DIP Switch Calculator (Binary 1–512)</h2>
+          <div class="toolbar-row">
+            <label class="mono" style="font-size:12px;">
+              Address:
+              <input class="input mono" id="dipAddrInput" type="number" min="1" max="512" value="17" style="width:82px;" />
+            </label>
+            <label class="mono" style="font-size:12px;">
+              Footprint Step:
+              <input class="input mono" id="dipStepInput" type="number" min="1" max="64" value="7" style="width:64px;" />
+            </label>
+            <button class="btn btn-sm" id="btnDipPrev" type="button">- Step</button>
+            <button class="btn btn-sm btn-primary" id="btnDipNext" type="button">+ Next Fixture</button>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:20px;">
+          <div class="dip-housing" id="dipBank"></div>
+          <div>
+            <div class="mono" style="font-size:13px; margin-bottom:6px;" id="dipBinaryReadout">Binary: 000010001 (16 + 1 = 17)</div>
+            <div style="font-size:12px; color:var(--text-muted); max-width:420px;">
+              Click any physical red DIP switch to flip ON/OFF, or type an address above. Switch 10 is commonly the DMX Mode enable pin on older fixtures.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="calc-grid">
+        <!-- Power & Load Calculator -->
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Power &amp; Circuit Load</h2></div>
+          <div class="field-grid" style="margin-bottom:12px;">
+            <div class="field">
+              <label>Line Voltage (V)</label>
+              <select id="pwrVolts">
+                <option value="120">120 V (US / CA)</option>
+                <option value="208">208 V (3-Ph L-L)</option>
+                <option value="230" selected>230 V (EU / UK / CN)</option>
+                <option value="240">240 V</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Fixture Wattage (W)</label>
+              <input class="input mono" id="pwrWatts" type="number" min="1" value="350" />
+            </div>
+            <div class="field">
+              <label>Fixture Count</label>
+              <input class="input mono" id="pwrQty" type="number" min="1" value="6" />
+            </div>
+            <div class="field">
+              <label>Power Factor (PF)</label>
+              <input class="input mono" id="pwrPf" type="number" min="0.5" max="1" step="0.01" value="0.95" />
+            </div>
+            <div class="field">
+              <label>Breaker Rating (A)</label>
+              <select id="pwrBreaker">
+                <option value="15">15 A</option>
+                <option value="16" selected>16 A</option>
+                <option value="20">20 A</option>
+                <option value="32">32 A</option>
+              </select>
+            </div>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-box"><div class="kpi-label">Total Watts</div><div class="kpi-value" id="resWatts">2100 W</div></div>
+            <div class="kpi-box"><div class="kpi-label">Current Draw</div><div class="kpi-value" id="resAmps">9.61 A</div></div>
+            <div class="kpi-box"><div class="kpi-label">80% Safe Limit</div><div class="kpi-value" id="resLimit">12.8 A</div></div>
+          </div>
+          <div class="mono" style="font-size:12px;" id="resPwrAdvice"></div>
+        </div>
+
+        <!-- Beam / Photometrics Calculator -->
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Beam &amp; Photometrics</h2></div>
+          <div class="field-grid" style="margin-bottom:12px;">
+            <div class="field">
+              <label>Throw Distance (m)</label>
+              <input class="input mono" id="beamDist" type="number" min="0.5" step="0.5" value="8" />
+            </div>
+            <div class="field">
+              <label>Beam Angle (°)</label>
+              <input class="input mono" id="beamAngle" type="number" min="1" max="140" value="26" />
+            </div>
+            <div class="field">
+              <label>Peak Intensity (Candela)</label>
+              <input class="input mono" id="beamCd" type="number" min="100" step="500" value="85000" />
+            </div>
+            <div class="field">
+              <label>Field Angle (°)</label>
+              <input class="input mono" id="beamField" type="number" min="1" max="160" value="36" />
+            </div>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-box"><div class="kpi-label">Beam Diameter</div><div class="kpi-value" id="resBeamDia">3.69 m</div></div>
+            <div class="kpi-box"><div class="kpi-label">Illuminance</div><div class="kpi-value" id="resLux">1328 lx</div></div>
+            <div class="kpi-box"><div class="kpi-label">Foot-Candles</div><div class="kpi-value" id="resFc">123 fc</div></div>
+          </div>
+          <svg id="beamSvg" viewBox="0 0 360 110" style="width:100%; height:110px; background:#0c0f14; border:1px solid var(--border); border-radius:6px;"></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: HARDWARE REFERENCE ==================== -->
+    <section class="panel" id="tab-hardware">
+      <div class="calc-grid">
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">ESP32-S3 Isolated Dongle Pinout</h2></div>
+          <table class="data-table mono">
+            <thead><tr><th>Signal</th><th>ESP32-S3</th><th>ADM2587E / MAX3485</th></tr></thead>
+            <tbody>
+              <tr><td>DMX TX</td><td>GPIO 17</td><td>TXD / DI</td></tr>
+              <tr><td>DMX RX</td><td>GPIO 18</td><td>RXD / RO</td></tr>
+              <tr><td>DMX DE + /RE</td><td>GPIO 21 (10k PD)</td><td>DE + /RE</td></tr>
+              <tr><td>Status NeoPixel</td><td>GPIO 48</td><td>WS2812B DIN</td></tr>
+              <tr><td>Flashlight LED</td><td>GPIO 14</td><td>AO3400 Gate</td></tr>
+              <tr><td>Multi-Fn Button</td><td>GPIO 0</td><td>Active Low</td></tr>
+              <tr><td>Battery ADC</td><td>GPIO 1</td><td>100k/100k VBAT</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">DMX512 XLR-5 &amp; XLR-3 Reference</h2></div>
+          <table class="data-table mono">
+            <thead><tr><th>Pin</th><th>DMX512-A Signal</th><th>RS-485 Polarity</th></tr></thead>
+            <tbody>
+              <tr><td>Pin 1</td><td>Signal Common / Shield</td><td>ISO_GND</td></tr>
+              <tr><td>Pin 2</td><td>Data 1- (Complement)</td><td>B / Inverting</td></tr>
+              <tr><td>Pin 3</td><td>Data 1+ (True)</td><td>A / Non-Inverting</td></tr>
+              <tr><td>Pin 4</td><td>Aux Data 2- (5-pin only)</td><td>NC</td></tr>
+              <tr><td>Pin 5</td><td>Aux Data 2+ (5-pin only)</td><td>NC</td></tr>
+            </tbody>
+          </table>
+          <p style="font-size:12px; color:var(--text-muted); margin-top:10px;">
+            Always place a <strong>120 Ω</strong> termination resistor on the last fixture in a DMX daisy-chain (max 32 unit loads per run without an opto-splitter, max ~300 m shielded 120 Ω cable).
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== CONNECT HARDWARE MODAL ==================== -->
+  <div class="modal-backdrop" id="connectModal">
+    <div class="modal">
+      <div class="card-header">
+        <h2 class="card-title">Connect DMX Hardware Output</h2>
+        <button class="btn btn-sm" id="btnCloseConnect" type="button">Close</button>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div class="card" style="margin:0;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+              <strong>1. ESP32-S3 Bluetooth LE (Web Bluetooth)</strong>
+              <div style="font-size:12px; color:var(--text-muted);">Direct cordless BLE 5.0 link to <code>OpenDMXcat-XXXX</code> (Chrome / Edge / Bluefy)</div>
+            </div>
+            <button class="btn btn-primary btn-sm" id="btnConnBle" type="button">Pair BLE</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin:0;">
+          <strong>2. Wi-Fi Dongle or Art-Net / sACN UDP Bridge (WebSocket)</strong>
+          <div style="font-size:12px; color:var(--text-muted); margin:4px 0 8px;">
+            Connect to ESP32 AP (<code>ws://192.168.4.1/ws</code>) or desktop bridge (<code>ws://localhost:8080/ws</code>)
+          </div>
+          <div class="field-grid" style="margin-bottom:8px;">
+            <div class="field">
+              <label>WebSocket URL</label>
+              <input class="input mono" id="wsUrlInput" type="text" value="ws://localhost:8080/ws" />
+            </div>
+            <div class="field">
+              <label>Network Protocol</label>
+              <select id="netProtoSelect">
+                <option value="artnet">Art-Net 4 (UDP 6454)</option>
+                <option value="sacn">sACN E1.31 (UDP 5568)</option>
+                <option value="off">Direct RS-485 Only</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Universe</label>
+              <input class="input mono" id="netUniInput" type="number" min="0" max="63999" value="0" />
+            </div>
+            <div class="field">
+              <label>Target Host / Broadcast</label>
+              <input class="input mono" id="netHostInput" type="text" value="255.255.255.255" />
+            </div>
+          </div>
+          <button class="btn btn-emerald btn-sm" id="btnConnWs" type="button">Connect WebSocket</button>
+        </div>
+
+        <div class="card" style="margin:0;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+              <strong>3. USB-C Enttec DMX USB Pro (WebSerial)</strong>
+              <div style="font-size:12px; color:var(--text-muted);">Direct 0x7E...0xE7 Enttec Pro framing over USB-CDC (115200 baud)</div>
+            </div>
+            <button class="btn btn-cyan btn-sm" id="btnConnSerial" type="button">Open USB</button>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="mono" style="font-size:12px; color:var(--text-muted);">Disconnect hardware to return to built-in Demo Rig.</span>
+          <button class="btn btn-sm" id="btnConnDemo" type="button">Use Demo Rig</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PATCH FIXTURE MODAL ==================== -->
+  <div class="modal-backdrop" id="patchModal">
+    <div class="modal">
+      <div class="card-header">
+        <h2 class="card-title">Patch Fixture to Universe</h2>
+        <button class="btn btn-sm" id="btnClosePatch" type="button">Close</button>
+      </div>
+      <div class="field-grid" style="margin-bottom:12px;">
+        <div class="field" style="grid-column: span 2;">
+          <label>Fixture Personality</label>
+          <select id="patchProfileSelect"></select>
+        </div>
+        <div class="field">
+          <label>Fixture Label</label>
+          <input class="input" id="patchNameInput" type="text" placeholder="e.g. Backlight Wash 3" />
+        </div>
+        <div class="field">
+          <label>DMX Start Address (1–512)</label>
+          <input class="input mono" id="patchAddrInput" type="number" min="1" max="512" value="1" />
+        </div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn btn-sm" id="btnCancelPatch" type="button">Cancel</button>
+        <button class="btn btn-sm btn-primary" id="btnConfirmPatch" type="button">Patch Fixture</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "open-dmxcat-bridge",
+  "version": "1.0.0",
+  "description": "Zero-dependency Node.js WebSocket <-> Art-Net 4 (UDP 6454) & sACN E1.31 (UDP 5568) bridge + local PWA server for OpenDMXcat",
+  "type": "module",
+  "scripts": {
+    "start": "node dmx-bridge.mjs",
+    "test": "node --test test.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "license": "MIT"
+}

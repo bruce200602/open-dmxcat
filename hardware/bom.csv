@@ -1,0 +1,25 @@
+Designator,Qty,Build,Component,Value_MPN,Package,LCSC,Est_Unit_USD,Notes
+U1,1,Pro+Lite,MCU Module,ESP32-S3-WROOM-1-N16R8,SMD-41,C2913202,5.50,Or ESP32-S3-DevKitC-1 for Lite build
+U2,1,Pro,Isolated RS-485 Transceiver,ADM2587EBRWZ,SOIC-20W,C11761,8.80,2.5kVrms isolated transceiver + isoPower DC-DC
+U2_ALT,1,Lite,3.3V RS-485 Transceiver,MAX3485ESA+,SOIC-8,C19738,1.80,Lite non-isolated build only
+D1,1,Pro,RS-485 TVS Protection,SM712-02HTG,SOT-23,C386834,0.35,Asymmetric -7V/+12V RS-485 ESD/surge
+F1;F2,2,Pro,PTC Resettable Fuse,MF-MSMF010-2,1812,C112018,0.25,100mA hold 60V series line protection
+J1,1,Pro+Lite,5-Pin Female XLR,Neutrik NC5FAH,THT,NA,4.50,Primary DMX512-A/RDM connector
+J2,1,Pro,5-Pin Male-Male Turnaround,Neutrik NA5MM,Adapter,NA,5.00,Adapts dongle female XLR to fixture DMX IN
+U3,1,Pro,LiPo Power-Path Charger,BQ24074RGTR,VQFN-16,C130025,1.80,USB-C LiPo charging with simultaneous operation
+U4,1,Pro,3.3V LDO Regulator,AP2112K-3.3TRG1,SOT-23-5,C51118,0.20,600mA low-dropout 3.3V rail
+BAT1,1,Pro,LiPo Battery,3.7V 1000mAh 603450,JST-PH-2P,NA,4.20,Protected cell (~8-10h field runtime)
+J3,1,Pro,USB-C Receptacle,TYPE-C-31-M-12,SMD-16P,C165948,0.35,USB 2.0 Data + 5V Power
+LED1,1,Pro,Status RGB LED,WS2812B-2020,2020,C2976072,0.15,Mode/BLE/DMX activity indicator
+LED2,1,Pro,Flashlight White LED,0.5W 5000K White,2835,C2286,0.15,Field worklight controlled by GPIO14
+Q1,1,Pro,Flashlight MOSFET,AO3400A,SOT-23,C20917,0.08,Low-side switch for LED2
+SW1,1,Pro,Termination Slide Switch,SS-12D00G3,THT,C431540,0.15,Enables 120 ohm DMX bus terminator
+SW2,1,Pro,Multi-Fn Tactile Switch,6x6mm Tactile,SMD,C318884,0.10,Short: Identify / Long: Torch / Double: BLE
+R1,1,Pro+Lite,Termination Resistor,120R 1% 0.25W,0805,C17437,0.02,DMX512 line impedance terminator
+R2;R3,2,Pro,Fail-Safe Bias,4.7k 1%,0603,C23162,0.02,RDM idle bus pull-up/pull-down
+R4;R5,2,Pro,Battery Divider,100k 1%,0603,C25803,0.02,2:1 divider to GPIO1 ADC
+R6;R7,2,Pro,USB-C CC Pull-Down,5.1k 1%,0603,C23186,0.02,USB-C sink 5V negotiation
+R8,1,Pro,Flashlight Resistor,15R 0.5W,1206,C17906,0.03,Current limit (~100mA at 3.7-4.2V)
+R9,1,Pro+Lite,DE/RE Pull-Down,10k 1%,0603,C25804,0.01,Keeps bus in RX during ESP32 boot
+C1;C2,2,Pro,Bulk Decoupling,10uF 16V X5R,0805,C15850,0.05,Logic 3.3V and isolated VISO rails
+C3;C4;C5;C6,4,Pro,HF Decoupling,100nF 50V X7R,0603,C14663,0.02,IC power pins and ADC filter

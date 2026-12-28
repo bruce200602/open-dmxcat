@@ -1,0 +1,10 @@
+{
+  "name": "OpenDMXcat Field Controller",
+  "short_name": "OpenDMXcat",
+  "description": "Open-source DMX512/RDM lighting controller, fixture tester, analyzer, and calculator companion for ESP32-S3 OpenDMXcat.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#111317",
+  "theme_color": "#111317",
+  "orientation": "any"
+}
