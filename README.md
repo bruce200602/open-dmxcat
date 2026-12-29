@@ -69,7 +69,21 @@ npm start         # Starts http://localhost:8080 + ws://localhost:8080/ws + UDP 
 
 Open `http://localhost:8080`, click **Connect Hardware -> Connect WebSocket**, and output live Art-Net 4 (UDP `6454`) or sACN E1.31 (UDP `5568`) straight to any lighting node or visualizer.
 
-### 2. Flash the ESP32-S3 Dongle
+### 2. Flash Prebuilt Firmware (Fastest — No Compiler Needed)
+
+Download the prebuilt single-file factory binary from [GitHub Releases](https://github.com/bruce200602/open-dmxcat/releases) (includes bootloader, partition table, firmware, and embedded LittleFS PWA):
+
+- **ESP32-S3 (8MB Flash — Recommended):**
+  ```bash
+  esptool.py --chip esp32s3 --baud 921600 write_flash 0x0 open-dmxcat-esp32s3-factory.bin
+  ```
+- **ESP32-WROOM-32 (4MB Flash):**
+  ```bash
+  esptool.py --chip esp32 --baud 460800 write_flash 0x0 open-dmxcat-esp32dev-factory.bin
+  ```
+*(You can also flash the `*-factory.bin` file at offset `0x0` directly in Chrome/Edge using [Adafruit / Espressif Web ESPTool](https://espressif.github.io/esptool-js/).)*
+
+### 3. Build & Flash from Source (PlatformIO)
 
 1. Wire an `ESP32-S3-DevKitC-1` to an `ADM2587E` (Pro isolated) or `MAX3485` (Lite 3.3 V) per [`hardware/SCHEMATIC.md`](hardware/SCHEMATIC.md):
    - `GPIO 17` -> `TXD / DI`

@@ -3,6 +3,7 @@
 .pioenvs/
 .piolibdeps/
 firmware/data/
+firmware/dist/
 
 # Node.js
 node_modules/

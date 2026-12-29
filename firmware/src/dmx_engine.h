@@ -4,6 +4,7 @@
 #include <ArduinoJson.h>
 #include <esp_dmx.h>
 #include <rdm/controller.h>
+#include <rdm/controller/include/utils.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/semphr.h>
 #include <vector>

@@ -1,0 +1,66 @@
+name: Build ESP32 Firmware & Test Bridge
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test-bridge:
+    name: Test Art-Net / sACN Bridge & App Syntax
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run protocol unit tests & syntax checks
+        run: |
+          node --test bridge/test.mjs
+          node --check bridge/dmx-bridge.mjs
+          node --check app/app.js
+          node --check app/fixtures.js
+
+  build-firmware:
+    name: Build Firmware (${{ matrix.env }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [esp32s3, esp32dev]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.platformio/cache
+            ~/.platformio/packages
+            ~/.platformio/platforms
+          key: ${{ runner.os }}-pio-${{ matrix.env }}-${{ hashFiles('firmware/platformio.ini') }}
+      - name: Install PlatformIO
+        run: pip install -U platformio
+      - name: Compile firmware & LittleFS
+        working-directory: firmware
+        run: |
+          pio run -e ${{ matrix.env }}
+          pio run -e ${{ matrix.env }} -t buildfs
+      - name: Package merged factory binary
+        working-directory: firmware
+        run: |
+          mkdir -p dist
+          python3 scripts/merge_firmware.py --env ${{ matrix.env }} --out dist/open-dmxcat-${{ matrix.env }}-factory.bin
+          cp .pio/build/${{ matrix.env }}/firmware.bin dist/open-dmxcat-${{ matrix.env }}-app.bin
+          cp .pio/build/${{ matrix.env }}/littlefs.bin dist/open-dmxcat-${{ matrix.env }}-littlefs.bin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: open-dmxcat-firmware-${{ matrix.env }}
+          path: firmware/dist/*

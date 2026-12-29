@@ -319,8 +319,8 @@ void DmxEngine::queryDeviceDetails(const rdm_uid_t& uid, RdmDeviceRecord& rec) {
   if (rdm_send_get_device_info(port_, &uid, sub, &info, &ack)) {
     rec.address        = info.dmx_start_address;
     rec.footprint      = info.footprint;
-    rec.personality    = info.current_personality;
-    rec.personalityCnt = info.personality_count;
+    rec.personality    = info.personality.current;
+    rec.personalityCnt = info.personality.count;
     rec.modelId        = info.model_id;
     rec.category       = info.product_category;
     rec.sensorCount    = info.sensor_count;
