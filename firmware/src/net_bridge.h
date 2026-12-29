@@ -24,12 +24,15 @@ class NetBridge {
   void begin(const String& apSsid, JsonCmdCallback onCmd);
   void loop();
 
+  void setWifiEnabled(bool enabled);
+  bool isWifiEnabled() const { return wifiEnabled_; }
+
   void setProtocol(NetDmxProtocol proto, uint16_t universe, const String& targetIp = "");
   NetDmxProtocol getProtocol() const { return protocol_; }
   const char* getProtocolName() const;
   uint16_t getUniverse() const { return universe_; }
   String getIpAddress() const;
-  uint32_t getWsClientCount() const { return ws_.count(); }
+  uint32_t getWsClientCount() const { return wifiEnabled_ ? ws_.count() : 0; }
 
   void broadcastJson(const String& json);
 
@@ -54,6 +57,7 @@ class NetBridge {
   IPAddress targetIp_{255, 255, 255, 255};
   uint8_t sequence_ = 0;
   uint32_t lastNetTxMs_ = 0;
+  bool wifiEnabled_ = true;
   String deviceName_;
 };
 

@@ -22,6 +22,14 @@ TARGETS = {
         "bootloader_addr": "0x0000",
         "littlefs_addr": "0x670000",
     },
+    "xiao_esp32s3": {
+        "chip": "esp32s3",
+        "flash_mode": "dio",
+        "flash_freq": "80m",
+        "flash_size": "8MB",
+        "bootloader_addr": "0x0000",
+        "littlefs_addr": "0x670000",
+    },
     "esp32dev": {
         "chip": "esp32",
         "flash_mode": "dio",

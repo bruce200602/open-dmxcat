@@ -23,9 +23,6 @@ void NetBridge::begin(const String& apSsid, JsonCmdCallback onCmd) {
   deviceName_ = apSsid;
   cmdCallback_ = std::move(onCmd);
 
-  WiFi.mode(WIFI_AP);
-  WiFi.softAP(apSsid.c_str(), WIFI_AP_PASS);
-
   if (LittleFS.begin(true)) {
     server_.serveStatic("/", LittleFS, "/").setDefaultFile("index.html");
   }
@@ -37,8 +34,23 @@ void NetBridge::begin(const String& apSsid, JsonCmdCallback onCmd) {
   server_.addHandler(&ws_);
   server_.begin();
 
-  artnetUdp_.begin(ARTNET_UDP_PORT);
-  sacnUdp_.begin(SACN_UDP_PORT);
+  setWifiEnabled(true);
+}
+
+void NetBridge::setWifiEnabled(bool enabled) {
+  wifiEnabled_ = enabled;
+  if (enabled) {
+    WiFi.mode(WIFI_AP);
+    WiFi.softAP(deviceName_.c_str(), WIFI_AP_PASS);
+    artnetUdp_.begin(ARTNET_UDP_PORT);
+    sacnUdp_.begin(SACN_UDP_PORT);
+  } else {
+    ws_.closeAll();
+    artnetUdp_.stop();
+    sacnUdp_.stop();
+    WiFi.softAPdisconnect(true);
+    WiFi.mode(WIFI_OFF);
+  }
 }
 
 void NetBridge::setProtocol(NetDmxProtocol proto, uint16_t universe, const String& targetIp) {
@@ -61,6 +73,9 @@ const char* NetBridge::getProtocolName() const {
 }
 
 String NetBridge::getIpAddress() const {
+  if (!wifiEnabled_) {
+    return "BLE-ECO";
+  }
   if (WiFi.status() == WL_CONNECTED) {
     return WiFi.localIP().toString();
   }
@@ -68,7 +83,7 @@ String NetBridge::getIpAddress() const {
 }
 
 void NetBridge::broadcastJson(const String& json) {
-  if (ws_.count() > 0) {
+  if (wifiEnabled_ && ws_.count() > 0) {
     ws_.textAll(json);
   }
 }
@@ -90,6 +105,7 @@ void NetBridge::handleWsEvent(AsyncWebSocket* /*server*/, AsyncWebSocketClient* 
 }
 
 void NetBridge::loop() {
+  if (!wifiEnabled_) return;
   ws_.cleanupClients();
 
   if (protocol_ == NetDmxProtocol::ARTNET) {

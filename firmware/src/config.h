@@ -3,19 +3,32 @@
 #include <stdint.h>
 
 #ifndef OPENDMXCAT_FW_VERSION
-#define OPENDMXCAT_FW_VERSION "1.0.0"
+#define OPENDMXCAT_FW_VERSION "1.1.0"
 #endif
 
 // =============================================================================
 // Hardware Pin Definitions (matches hardware/SCHEMATIC.md)
 // =============================================================================
-#if defined(OPENDMXCAT_TARGET_S3) || defined(CONFIG_IDF_TARGET_ESP32S3)
+#if defined(OPENDMXCAT_TARGET_XIAO_S3)
+// Seeed Studio XIAO ESP32S3 (21 x 17.5 mm, built-in 3.7V LiPo charger)
+constexpr int PIN_DMX_TX      = 43;  // D6 (UART TX -> RS-485 DI)
+constexpr int PIN_DMX_RX      = 44;  // D7 (UART RX <- RS-485 RO)
+constexpr int PIN_DMX_RTS     = 6;   // D5 (RS-485 DE + /RE, 10k pull-down)
+constexpr int PIN_STATUS_LED  = 5;   // D4 (WS2812B NeoPixel)
+constexpr int PIN_FLASHLIGHT  = 3;   // D2 (N-MOSFET gate for 0.5W white worklight)
+constexpr int PIN_BUZZER      = 4;   // D3 (9mm piezo "Find Me" buzzer)
+constexpr int PIN_BUTTON      = 2;   // D1 (RTC GPIO multi-fn / deep-sleep wake, active LOW)
+constexpr int PIN_BAT_ADC     = 1;   // D0 (100k/100k VBAT divider)
+constexpr int PIN_TERM_SENSE  = 7;   // D8 (Optional 120-ohm termination switch sense)
+#elif defined(OPENDMXCAT_TARGET_S3) || defined(CONFIG_IDF_TARGET_ESP32S3)
+// ESP32-S3-DevKitC-1 / Pro Isolated Custom PCB (ESP32-S3-MINI-1)
 constexpr int PIN_DMX_TX      = 17;  // UART1 TX -> RS-485 DI / TXD
 constexpr int PIN_DMX_RX      = 18;  // UART1 RX <- RS-485 RO / RXD
 constexpr int PIN_DMX_RTS     = 21;  // RS-485 DE + /RE (10k pull-down on PCB)
 constexpr int PIN_STATUS_LED  = 48;  // WS2812B NeoPixel
 constexpr int PIN_FLASHLIGHT  = 14;  // N-MOSFET gate for 0.5W white worklight
-constexpr int PIN_BUTTON      = 0;   // Multi-function tactile button (active LOW)
+constexpr int PIN_BUZZER      = 12;  // 9mm piezo "Find Me" buzzer
+constexpr int PIN_BUTTON      = 0;   // RTC GPIO multi-fn / deep-sleep wake (active LOW)
 constexpr int PIN_BAT_ADC     = 1;   // 100k/100k VBAT divider
 constexpr int PIN_TERM_SENSE  = 10;  // Optional 120-ohm termination switch sense
 #else
@@ -25,6 +38,7 @@ constexpr int PIN_DMX_RX      = 16;
 constexpr int PIN_DMX_RTS     = 21;
 constexpr int PIN_STATUS_LED  = 2;
 constexpr int PIN_FLASHLIGHT  = 14;
+constexpr int PIN_BUZZER      = 12;
 constexpr int PIN_BUTTON      = 0;
 constexpr int PIN_BAT_ADC     = 34;
 constexpr int PIN_TERM_SENSE  = 13;
@@ -65,8 +79,10 @@ constexpr uint8_t DMX_OP_BLACKOUT     = 0x03;
 constexpr uint8_t DMX_OP_FULL_ON      = 0x04;
 
 // =============================================================================
-// Battery Monitoring Constants (1S LiPo via 100k/100k Divider)
+// Battery Monitoring & Power Management (1S 502540 LiPo via 100k/100k Divider)
 // =============================================================================
-constexpr float BAT_DIVIDER_RATIO = 2.0f;
-constexpr float BAT_EMPTY_V       = 3.30f;
-constexpr float BAT_FULL_V        = 4.20f;
+constexpr float BAT_DIVIDER_RATIO   = 2.0f;
+constexpr float BAT_EMPTY_V         = 3.30f;
+constexpr float BAT_FULL_V          = 4.20f;
+constexpr float BAT_LOW_WARN_V      = 3.45f;
+constexpr uint32_t IDLE_SLEEP_MS    = 30UL * 60UL * 1000UL;  // 30 min idle auto-sleep on battery

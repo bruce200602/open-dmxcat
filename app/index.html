@@ -24,6 +24,8 @@
         <span id="transportLabel">DEMO RIG</span>
       </span>
       <span class="status-pill" id="batteryBadge" title="Dongle Battery / Power">BAT 94%</span>
+      <button class="btn btn-sm" id="btnEcoMode" type="button" title="Turn off Wi-Fi radio for 12-15h BLE battery runtime">Wi-Fi ON</button>
+      <button class="btn btn-sm" id="btnFindMe" type="button" title="Ring Dongle Piezo Buzzer">Find Me</button>
       <button class="btn btn-sm" id="btnTorch" type="button" title="Toggle Dongle Flashlight LED">Torch OFF</button>
       <button class="btn btn-sm btn-danger" id="btnBlackout" type="button">BLACKOUT</button>
       <button class="btn btn-sm btn-primary" id="btnConnectModal" type="button">Connect Hardware</button>
@@ -323,17 +325,18 @@
     <section class="panel" id="tab-hardware">
       <div class="calc-grid">
         <div class="card">
-          <div class="card-header"><h2 class="card-title">ESP32-S3 Isolated Dongle Pinout</h2></div>
+          <div class="card-header"><h2 class="card-title">ESP32-S3 / XIAO Compact Stick Pinout</h2></div>
           <table class="data-table mono">
-            <thead><tr><th>Signal</th><th>ESP32-S3</th><th>ADM2587E / MAX3485</th></tr></thead>
+            <thead><tr><th>Signal</th><th>ESP32-S3</th><th>XIAO S3</th><th>RS-485 / Peripheral</th></tr></thead>
             <tbody>
-              <tr><td>DMX TX</td><td>GPIO 17</td><td>TXD / DI</td></tr>
-              <tr><td>DMX RX</td><td>GPIO 18</td><td>RXD / RO</td></tr>
-              <tr><td>DMX DE + /RE</td><td>GPIO 21 (10k PD)</td><td>DE + /RE</td></tr>
-              <tr><td>Status NeoPixel</td><td>GPIO 48</td><td>WS2812B DIN</td></tr>
-              <tr><td>Flashlight LED</td><td>GPIO 14</td><td>AO3400 Gate</td></tr>
-              <tr><td>Multi-Fn Button</td><td>GPIO 0</td><td>Active Low</td></tr>
-              <tr><td>Battery ADC</td><td>GPIO 1</td><td>100k/100k VBAT</td></tr>
+              <tr><td>DMX TX</td><td>GPIO 17</td><td>GPIO 43 (D6)</td><td>ADM2587E TXD / DI</td></tr>
+              <tr><td>DMX RX</td><td>GPIO 18</td><td>GPIO 44 (D7)</td><td>ADM2587E RXD / RO</td></tr>
+              <tr><td>DMX DE + /RE</td><td>GPIO 21</td><td>GPIO 6 (D5)</td><td>DE + /RE (10k PD)</td></tr>
+              <tr><td>Status RGB</td><td>GPIO 48</td><td>GPIO 5 (D4)</td><td>WS2812B DIN</td></tr>
+              <tr><td>Flashlight</td><td>GPIO 14</td><td>GPIO 3 (D2)</td><td>AO3400 MOSFET Gate</td></tr>
+              <tr><td>Find Me Buzzer</td><td>GPIO 12</td><td>GPIO 4 (D3)</td><td>9mm 3.3V Piezo</td></tr>
+              <tr><td>Power/Fn Btn</td><td>GPIO 0</td><td>GPIO 2 (D1)</td><td>Wake / BO / Eco / Torch</td></tr>
+              <tr><td>Battery ADC</td><td>GPIO 1</td><td>GPIO 1 (D0)</td><td>100k/100k VBAT</td></tr>
             </tbody>
           </table>
         </div>

@@ -18,6 +18,7 @@ const state = {
   grandMaster: 255,
   blackout: false,
   torch: false,
+  wifiOn: true,
   bankIndex: 0,       // 0..31 (16 channels per bank)
   unit: 'dec',        // 'dec' | 'pct' | 'hex'
   chaseMode: 'off',
@@ -206,6 +207,11 @@ function handleIncomingTelemetry(msg) {
       state.torch = msg.torch;
       $('btnTorch').textContent = state.torch ? 'Torch ON' : 'Torch OFF';
       $('btnTorch').classList.toggle('btn-primary', state.torch);
+    }
+    if (typeof msg.wifiOn === 'boolean') {
+      state.wifiOn = msg.wifiOn;
+      $('btnEcoMode').textContent = state.wifiOn ? 'Wi-Fi ON' : 'BLE ECO';
+      $('btnEcoMode').classList.toggle('btn-emerald', !state.wifiOn);
     }
     if (msg.wifiIp) {
       $('subtitleStatus').textContent = `${msg.protocol?.toUpperCase() || 'DMX'} U${msg.universe ?? 0} • ${msg.wifiIp}`;
@@ -1305,6 +1311,21 @@ function initGlobalUi() {
     $('btnTorch').textContent = state.torch ? 'Torch ON' : 'Torch OFF';
     $('btnTorch').classList.toggle('btn-primary', state.torch);
     sendControlJson({ type: 'torch', enabled: state.torch });
+  });
+
+  // BLE Eco Mode (disables Wi-Fi radio for 12-15h pocket battery runtime)
+  $('btnEcoMode').addEventListener('click', () => {
+    state.wifiOn = !state.wifiOn;
+    $('btnEcoMode').textContent = state.wifiOn ? 'Wi-Fi ON' : 'BLE ECO';
+    $('btnEcoMode').classList.toggle('btn-emerald', !state.wifiOn);
+    sendControlJson({ type: 'wifi', enabled: state.wifiOn });
+    showToast(state.wifiOn ? 'Wi-Fi AP enabled' : 'BLE Eco Mode: Wi-Fi off (~3x battery life)');
+  });
+
+  // Find Me piezo buzzer alarm
+  $('btnFindMe').addEventListener('click', () => {
+    sendControlJson({ type: 'beep' });
+    showToast('Sent Find Me buzzer alarm to dongle');
   });
 
   // Hardware Connect Modal
