@@ -19,5 +19,6 @@ Thumbs.db
 
 # 3D CAD exports
 *.stl
+!hardware/v1-modular/stl/*.stl
 *.3mf
 *.gcode

@@ -1,0 +1,24 @@
+Net_Name,From_Ref,From_Pin,To_Ref,To_Pin,Notes
+3V3,J_MCU_L,3V3,J_DMX_MOD,1,Native 3.3V power to MAX3485 / future ADM2587E module
+GND,J_MCU_L,GND,J_DMX_MOD,2,Common logic ground (star point)
+GND,J_PWR,GND,J_MCU_L,GND,5V boost charger ground return
+5V_SYS,J_PWR,5V_OUT,J_MCU_L,5V,Regulated 5V from MH-CD42 / IP5306 to DevKitC-1 5V pin
+DMX_TX,J_MCU_R,GPIO17,J_DMX_MOD,3,UART1 TX -> MAX3485 DI
+DMX_RX,J_MCU_R,GPIO18,J_DMX_MOD,4,UART1 RX <- MAX3485 RO
+DMX_RTS,J_MCU_R,GPIO21,J_DMX_MOD,5,DE+/RE direction control (+ 10k R_PD to GND)
+DMX_RTS,R_PD,1,J_DMX_MOD,5,10k pull-down keeps bus in RX during ESP32 boot
+GND,R_PD,2,J_MCU_L,GND,Pull-down return
+TERM_SENSE,J_MCU_L,GPIO10,J_DMX_MOD,6,Optional 120-ohm termination switch sense
+BAT_PLUS,J_PWR,BAT_PLUS,R4,1,Raw 3.7-4.2V LiPo positive to 100k/100k divider
+VBAT_ADC,R4,2,J_MCU_L,GPIO1,100k/100k midpoint -> ADC1_CH0 (add 100nF C_ADC to GND)
+VBAT_ADC,R5,1,J_MCU_L,GPIO1,Lower 100k divider resistor
+GND,R5,2,J_MCU_L,GND,Divider ground
+BTN_FN,SW_TOP,1,J_MCU_L,GPIO0,External top tactile button parallel with DevKit BOOT key
+GND,SW_TOP,2,J_MCU_L,GND,Active-LOW button return
+BUZZER_DRV,J_MCU_L,GPIO12,BZ1,+,9mm 3.3V piezo Find Me buzzer positive
+GND,BZ1,-,J_MCU_L,GND,Buzzer ground
+TORCH_GATE,J_MCU_L,GPIO14,Q1,G,AO3400 N-MOSFET gate (100k gate pull-down to GND)
+TORCH_LED_K,LED_TORCH,-,Q1,D,White 0.5W flashlight LED cathode
+5V_SYS,J_PWR,5V_OUT,R8,1,15 ohm 0.5W current limit resistor for flashlight
+TORCH_LED_A,R8,2,LED_TORCH,+,White flashlight LED anode
+GND,Q1,S,J_MCU_L,GND,MOSFET source ground

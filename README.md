@@ -2,7 +2,12 @@
 
 **Open-Source DIY Hardware + Firmware + Companion App Alternative to City Theatrical DMXcat**
 
-OpenDMXcat is a pocket-sized, battery-powered **DMX512-A (ANSI E1.11) + RDM (ANSI E1.20)** lighting field tool built on **ESP32-S3** and a **2.5 kVrms galvanically isolated RS-485 transceiver** (~\$15 Lite breadboard build / ~\$36 Pro isolated touring build).
+![OpenDMXcat Product Design](docs/images/opendmxcat_product_render.jpg)
+![OpenDMXcat Modular Exploded View](docs/images/opendmxcat_modular_exploded.jpg)
+
+OpenDMXcat is a pocket-sized, battery-powered **DMX512-A (ANSI E1.11) + RDM (ANSI E1.20)** lighting field tool built on **ESP32-S3** and an **RS-485 transceiver** (`MAX3485` 3.3V for V1 semi-modular build / `ADM2587E` 2.5 kVrms isolated for Pro V2 build).
+
+> **Ready-to-Print V1 Production Package (`ESP32-S3-DevKitC-1` + `MAX3485` + 5-Pin XLR + MJF Black Nylon):** See [`hardware/v1-modular/V1_ASSEMBLY_GUIDE.md`](hardware/v1-modular/V1_ASSEMBLY_GUIDE.md), [`v1_carrier_netlist.csv`](hardware/v1-modular/v1_carrier_netlist.csv), and ready-to-upload STL files in [`hardware/v1-modular/stl/`](hardware/v1-modular/stl/).
 
 ---
 
